@@ -3,9 +3,10 @@
 // and the dinanityAvidyA last, as the daily ICS has them. Each is as printed: from sunrise, with each
 // change of anga and its time in brackets. Large type that can be made larger, to copy or share.
 // In Devanagari the times are in Devanagari digits, as the ICS prints them.
-import { h, svg, rich, saveSettings } from './util.js';
+import { h, svg, rich, saveSettings, nowIn } from './util.js';
+import { sankalpaDay } from './data.js';
 import { ICONS } from './icons.js';
-import { ashtanga, ashtangaSankalpa, vidya } from './ashtanga.js';
+import { ashtanga, ashtangaSankalpa, vidya, ghatikaAt } from './ashtanga.js';
 import { panchangaSankalpa } from './panchanga-sankalpa.js';
 
 // The text to copy or share, formatted for WhatsApp: *bold* kept (bold runs joined by a hyphen or
@@ -50,7 +51,10 @@ export async function renderSankalpa(ctx, root) {
     return digits ? t.replace(/\d/g, (d) => digits[d]) : t;
   };
 
-  const ashtangaLines = () => [`*${P.title}*`, ...ashtangaSankalpa(A, a, T)];
+  // For this moment (on the day running now, if the reader ticks it): the tithinityA running now
+  // and the current ghaTikA after the ghaTikodaya. t is minutes after this day's midnight, or null.
+  let t = null;
+  const ashtangaLines = () => [`*${P.title}*`, ...ashtangaSankalpa(A, a, T, t, day)];
   const vidyaLine = () => `*${P.vidyA}* – ${vidya(A, a)}`;
   const panchangaLines = () => [`*${P.panca_title}*`, P.panca_head,
     ...panchangaSankalpa(day, year.samvatsara, S.sankalpa, T).map((p) => p.trim()).filter(Boolean)];
@@ -71,8 +75,25 @@ export async function renderSankalpa(ctx, root) {
   const segs = h('div', { class: 'segs no-swipe', role: 'group', 'aria-label': 'Which sankalpa' },
     KINDS.map(([id, label]) => h('button', { class: 'seg', 'data-id': id, onclick: () => { which = id; quiet({ sankalpaWhich: id }); draw(); } }, label)));
 
-  function draw() {
+  const nowBox = h('input', { type: 'checkbox', checked: !!settings.sankalpaNow, onchange: (e) => { quiet({ sankalpaNow: e.target.checked }); draw(); } });
+  const nowOpt = h('label', { class: 'check' }, nowBox, ' For this moment (current ghaṭikā)');
+  const status = h('p', { class: 'status' });
+  let shownGhatika = null;
+  const nowMinutes = async () => {
+    const live = await sankalpaDay(ctx.city, nowIn(ctx.city.tz));
+    return live.date === day.date ? live.t : null;
+  };
+
+  async function draw() {
     for (const b of segs.children) { const on = b.dataset.id === which; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); }
+    const m = await nowMinutes();
+    nowOpt.hidden = m == null || which === 'panchanga';
+    t = !nowOpt.hidden && nowBox.checked ? m : null;
+    const g = t != null ? ghatikaAt(day, t) : null;
+    shownGhatika = g ? g.n : null;
+    status.textContent = g
+      ? `This moment: ghaṭikā ${g.n} of 60 (${A.matrka[g.letter]}), until ${ctx.T(g.end)}; the tithinityā running now.`
+      : 'From sunrise, with each change and its time.';
     const lines = LINES[which]();
     text = whatsapp(lines, titles);
     body.replaceChildren(...lines.map((l) => h('p', { class: titles.has(l) ? 'title' : '' }, rich(l))));
@@ -94,11 +115,18 @@ export async function renderSankalpa(ctx, root) {
     navigator.share ? h('button', { class: 'btn', onclick: () => navigator.share({ text }).catch(() => {}) }, svg(ICONS.share), 'Share') : null,
     note);
 
-  draw();
+  await draw();
+  // For this moment: redrawn when the ghaTikA (or the tithi) changes.
+  const timer = setInterval(async () => {
+    if (!body.isConnected) return clearInterval(timer);
+    if (t == null && nowOpt.hidden === false) return;
+    const m = await nowMinutes();
+    const g = m != null ? ghatikaAt(day, m).n : null;
+    if (g !== shownGhatika || (m == null) !== nowOpt.hidden) draw();
+  }, 20000);
   // The choice and the tools stay in place; only the text scrolls.
   root.classList.add('pane');
   root.append(
-    h('div', { class: 'pane-top' }, segs, tools),
-    h('div', { class: 'pane-scroll' }, h('div', { class: 'card sankalpa-card' },
-      h('p', { class: 'status' }, 'From sunrise, with each change and its time.'), body)));
+    h('div', { class: 'pane-top' }, segs, tools, nowOpt),
+    h('div', { class: 'pane-scroll' }, h('div', { class: 'card sankalpa-card' }, status, body)));
 }

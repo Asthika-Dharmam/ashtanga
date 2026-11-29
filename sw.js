@@ -3,7 +3,7 @@
 // the data build, and every other data file is asked for under that build (?b=…, js/data.js), so a
 // new build is fetched afresh, and the copies of an older one are dropped as the new ones arrive.
 // Raise VERSION after changing any file under js/ or css/.
-const VERSION = 'v16';
+const VERSION = 'v17';
 const CACHE = 'ashtanga-' + VERSION;
 const SHELL = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/util.js', 'js/data.js', 'js/icons.js',
   'js/ashtanga.js', 'js/panchanga-sankalpa.js', 'js/festivals.js', 'js/view-panchanga.js', 'js/view-ashtanga.js',

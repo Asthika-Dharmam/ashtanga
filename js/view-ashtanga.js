@@ -1,8 +1,9 @@
 // Ashtanga: the day's Shakta Ashtanga, as the right-hand pages of the Ashtangam print it, with the
 // dinanityAvidyA large, then the year's cycles, then the days ahead.
-import { h, svg, shortDate, parseDate, WD3 } from './util.js';
+import { h, svg, shortDate, parseDate, WD3, nowIn } from './util.js';
+import { sankalpaDay } from './data.js';
 import { ICONS } from './icons.js';
-import { ashtanga, vidya, tithiAt } from './ashtanga.js';
+import { ashtanga, vidya, tithiAt, ghatikaAt } from './ashtanga.js';
 import { festivalsOf, isNavavarana, inNavaratri, festLabel } from './festivals.js';
 
 const row = (label, ...value) => h('div', { class: 'row' }, h('dt', { lang: 'sa' }, label), h('dd', { lang: 'sa' }, ...value));
@@ -29,6 +30,20 @@ export async function renderAshtanga(ctx, root) {
       navavarana ? h('span', { class: 'chip gold' }, svg(ICONS.ashtanga), h('span', { lang: 'sa' }, A.phrases.navavarana)) : null),
     fests.length ? h('ul', { class: 'fest-list a' }, fests.map((f) => h('li', { lang: 'sa', class: f.kind }, festLabel(h, ctx, f)))) : null);
 
+  const ghatikaNow = h('span', { class: 'ghatika-now' });
+  const drawGhatika = (m) => {
+    const g = ghatikaAt(day, m);
+    ghatikaNow.replaceChildren(h('span', { class: 'lt' }, A.matrka[g.letter]),
+      h('small', null, ` ${g.n}/60 · till ${T(g.end)}`));
+  };
+  if (t != null) {
+    drawGhatika(t);
+    const timer = setInterval(async () => {
+      if (!ghatikaNow.isConnected) return clearInterval(timer);
+      const live = await sankalpaDay(ctx.city, nowIn(ctx.city.tz));
+      if (live.date === day.date) drawGhatika(live.t);
+    }, 20000);
+  }
   const tithis = a.tithis.map(({ id, end }) => h('span', { class: 'tn' + (nowTithi === id ? ' now' : '') },
     A.nitya30[id - 1], end != null ? h('small', null, ` till ${T(end)}`) : null));
 
@@ -44,6 +59,8 @@ export async function renderAshtanga(ctx, root) {
         h('dt', { lang: 'sa' }, `${L.nakSatra} · ${L.yOga} · ${L.karaNa}`),
         h('dd', { lang: 'sa' }, h('span', { class: 'lt' }, A.nakshatra[a.letter]), h('span', { class: 'lt' }, A.yoga[a.letter]), h('span', { class: 'lt' }, A.karana[a.letter]))),
       row(L.ghaTikOdaya, A.ghatika[a.ghatika]),
+      // On the day running now: the ghaTikA running now (see ashtanga.js, ghatikaAt).
+      t != null ? row(L.ghaTikA, ghatikaNow) : null,
       a.visesha.length ? row(L.vizESa, a.visesha.map((v) => A.visesha[v][0]).join(', ')) : null));
 
   const cycles = h('section', { class: 'card ash' },

@@ -147,6 +147,9 @@ def build_script(src, script, used, hk):
   a = {k: [N(x) for x in hk[k]] for k in ('tattva', 'rtu', 'nityamasa', 'kalamasa', 'nitya30',
                                           'kalanitya', 'vasara', 'ghatika', 'nakshatra', 'yoga', 'karana')}
   a['visesha'] = {k: [N(v[0]), N(v[1])] for k, v in hk['visesha'].items()}
+  # The 50 mAtRkA letters (without the visarga) the ghaTikAs run through, and each as a -kAra.
+  a['matrka'] = [N(x) for x in hk['matrka']]
+  a['matrkaKara'] = [N(x + 'kAra') for x in hk['matrka']]
   a['phrases'] = {k: T(v) for k, v in hk['phrases'].items()}
   a['labels'] = {k: T(v) for k, v in hk['labels'].items()}
   # The dinanityAvidyA, as the generators put it together: the tattvavatsara's letter with the

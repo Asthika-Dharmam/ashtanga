@@ -134,6 +134,21 @@ export function vidya(A, a) {
 
 // The sankalpa, as phrases with *bold* marks (the ICS's), one array entry to a line. With `t` (minutes
 // after the day's midnight), the tithinityA is the tithi running then, and has no time.
+// The ghaTikA running at minute t (after the day's midnight, past 1440 until the next sunrise): the
+// day, sunrise to sunrise, is 60 ghaTikAs, and they run through the 50 mAtRkA letters (all but the
+// visarga) from the udayaghaTikA's: 50 letters and 10 more, so the next day begins 10 letters on,
+// at its own udayaghaTikA (a, E, ca, ta, ya are letters 0, 10, 20, 30, 40). Returns its number
+// (1…60), its letter (0…49) and its start and end in minutes.
+export function ghatikaAt(day, t) {
+  const rise = sunrise(day);
+  const len = (day.next_sunrise - rise) / 60;
+  const n = Math.min(60, Math.max(1, Math.floor((t - rise) / len) + 1));
+  const letter = (10 * (kalyahargana(day.date) % 5) + n - 1) % 50;
+  return { n, letter, start: rise + (n - 1) * len, end: rise + n * len };
+}
+
+// The sankalpa. With t, for that moment: the tithinityA running then, and after the ghaTikodaya
+// the ghaTikA running then (…ghaTikOdayE *ñakAra* ghaTikAyAM).
 export function ashtangaSankalpa(A, a, T, t = null, day = null) {
   const P = A.phrases;
   const b = (x) => `*${x}*`;
@@ -148,7 +163,7 @@ export function ashtangaSankalpa(A, a, T, t = null, day = null) {
     `${b(tn)} ${P.tithinityA} ${b(A.nitya30[a.dinanitya])} ${P.dinanityA} ${b(A.kalanitya[a.kalanitya])} ${P.kAlanityA}`,
     `${b(A.tattva[a.divasa])} ${P.divasa} ${b(A.vasara[a.vasara])} ${P.vAsara}`,
     `${b(A.nakshatra[a.letter])} ${P.nakSatra} ${b(A.yoga[a.letter])} ${P.yOga} ${b(A.karana[a.letter])} ${P.karaNa}`,
-    `${b(A.ghatika[a.ghatika] + P.kAra)} ${P.ghaTikOdaya}${vis}`,
+    `${b(A.ghatika[a.ghatika] + P.kAra)} ${P.ghaTikOdaya}${t != null && day ? ` ${b(A.matrkaKara[ghatikaAt(day, t).letter])} ${P.ghaTikAyAm}` : ''}${vis}`,
     P.tail,
   ];
 }

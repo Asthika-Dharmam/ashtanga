@@ -298,3 +298,7 @@ details summary { cursor: pointer; color: var(--accent); font-size: .88rem; padd
 .ptr.ready { color: var(--accent); }
 .ptr.spin { animation: ptr-spin .7s linear infinite; opacity: 1; transform: translate(-50%, 70px); }
 @keyframes ptr-spin { to { transform: translate(-50%, 70px) rotate(360deg); } }
+.ghatika-now { display: inline-flex; align-items: center; gap: .2rem; }
+.ghatika-now small { font-family: var(--sans); color: var(--ink-3); font-size: .8rem; font-variant-numeric: tabular-nums; }
+.pane-top .check { margin-top: -.2rem; }
+.ghatika-now .lt { font-size: 1.15rem; }
