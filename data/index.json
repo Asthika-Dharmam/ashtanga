@@ -151,12 +151,12 @@
   }
  ],
  "build": {
-  "jyotisha": "1e05e88",
-  "adyatithi": "a3860a9",
-  "adyatithi_panchaanga": "6da8634",
-  "date": "2026-11-29",
-  "jyotisha_commit": "1e05e88cdc3a88a4fec88e7b53117ce181c28b93",
-  "adyatithi_commit": "a3860a98cdfe1bc00e50b247d4d6fdc1e33009e2"
+  "jyotisha": "04b82e6",
+  "adyatithi": "b3f6ee0",
+  "adyatithi_panchaanga": "0d0f8e1",
+  "date": "2026-12-07",
+  "jyotisha_commit": "04b82e64b982aefc0b7dc68b9eb4d026eb88a274",
+  "adyatithi_commit": "b3f6ee0a4b1e30214cccbc6113d8da41d99f9c36"
  },
  "groups": {
   "(bhAdrapada)_mahAlaya_amAvAsyA": [
