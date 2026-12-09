@@ -24,7 +24,12 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install indic_transliteration
+      - run: cp -r data "$RUNNER_TEMP/data.before"
       - run: python3 tools/build_data.py --src panchaanga/data
+      # Refuses (fails the run, commits nothing) data that lost the Ashtanga pages' devI-parvas,
+      # pancha-parvas, mahAvidyA jayantIs or navarAtras, or a share of either page's festivals: they
+      # come from jyotisham/adyatithi through the panchaanga, and a change there drops them silently.
+      - run: python3 tools/check_data.py --new data --old "$RUNNER_TEMP/data.before"
       - name: Commit
         run: |
           rm -rf panchaanga
