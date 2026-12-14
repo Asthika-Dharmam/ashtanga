@@ -151,11 +151,11 @@
   }
  ],
  "build": {
-  "jyotisha": "04b82e6",
+  "jyotisha": "615689e",
   "adyatithi": "b3f6ee0",
-  "adyatithi_panchaanga": "0d0f8e1",
-  "date": "2026-12-07",
-  "jyotisha_commit": "04b82e64b982aefc0b7dc68b9eb4d026eb88a274",
+  "adyatithi_panchaanga": "91a3d82",
+  "date": "2026-12-09",
+  "jyotisha_commit": "615689ede6307bbb3603ffe8f767b5c40bcf7188",
   "adyatithi_commit": "b3f6ee0a4b1e30214cccbc6113d8da41d99f9c36"
  },
  "groups": {
